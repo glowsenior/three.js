@@ -96,17 +96,7 @@ class Material extends EventDispatcher {
 		 */
 		this.vertexColors = false;
 
-		/**
-		 * Defines how transparent the material is.
-		 * A value of `0.0` indicates fully transparent, `1.0` is fully opaque.
-		 *
-		 * If the {@link Material#transparent} is not set to `true`,
-		 * the material will remain fully opaque and this value will only affect its color.
-		 *
-		 * @type {number}
-		 * @default 1
-		 */
-		this.opacity = 1;
+		this._opacity = 1;
 
 		/**
 		 * Defines whether this material is transparent. This has an effect on
@@ -472,6 +462,16 @@ class Material extends EventDispatcher {
 		 */
 		this.version = 0;
 
+		/**
+		 * This starts at `0` and counts how many times a material property has changed.
+		 * Used by the renderer to detect when uniforms need to be refreshed.
+		 *
+		 * @type {number}
+		 * @readonly
+		 * @default 0
+		 */
+		this._propertiesVersion = 0;
+
 		this._alphaTest = 0;
 
 	}
@@ -498,7 +498,39 @@ class Material extends EventDispatcher {
 
 		}
 
-		this._alphaTest = value;
+		if ( this._alphaTest !== value ) {
+
+			this._alphaTest = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * Defines how transparent the material is.
+	 * A value of `0.0` indicates fully transparent, `1.0` is fully opaque.
+	 *
+	 * If the {@link Material#transparent} is not set to `true`,
+	 * the material will remain fully opaque and this value will only affect its color.
+	 *
+	 * @type {number}
+	 * @default 1
+	 */
+	get opacity() {
+
+		return this._opacity;
+
+	}
+
+	set opacity( value ) {
+
+		if ( this._opacity !== value ) {
+
+			this._opacity = value;
+			this._propertiesVersion ++;
+
+		}
 
 	}
 

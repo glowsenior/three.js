@@ -170,6 +170,7 @@ class NodeMaterialObserver {
 
 			data = {
 				material: this.getMaterialData( material ),
+				materialPropertiesVersion: material._propertiesVersion,
 				geometry: {
 					id: geometry.id,
 					attributes: this.getAttributesData( geometry.attributes ),
@@ -336,12 +337,58 @@ class NodeMaterialObserver {
 
 		const materialData = renderObjectData.material;
 
+		// Fast path: check if _propertiesVersion changed (covers textures and primitives)
+		if ( renderObjectData.materialPropertiesVersion !== material._propertiesVersion ) {
+
+			// Update all cached material values
+			for ( const property of this.refreshUniforms ) {
+
+				const mtlValue = material[ property ];
+
+				if ( mtlValue === null || mtlValue === undefined ) continue;
+
+				if ( typeof mtlValue === 'object' && mtlValue.clone !== undefined ) {
+
+					if ( mtlValue.isTexture === true ) {
+
+						materialData[ property ] = { id: mtlValue.id, version: mtlValue.version };
+
+					} else {
+
+						if ( materialData[ property ] === undefined ) {
+
+							materialData[ property ] = mtlValue.clone();
+
+						} else {
+
+							materialData[ property ].copy( mtlValue );
+
+						}
+
+					}
+
+				} else {
+
+					materialData[ property ] = mtlValue;
+
+				}
+
+			}
+
+			renderObjectData.materialPropertiesVersion = material._propertiesVersion;
+
+			return false;
+
+		}
+
+		// Check mutable objects (Color, Vector2) that can change without triggering setters
 		for ( const property in materialData ) {
 
 			const value = materialData[ property ];
 			const mtlValue = material[ property ];
 
-			if ( value.equals !== undefined ) {
+			// Only check objects with .equals method (Color, Vector2, etc.)
+			if ( value !== null && value.equals !== undefined ) {
 
 				if ( value.equals( mtlValue ) === false ) {
 
@@ -351,22 +398,16 @@ class NodeMaterialObserver {
 
 				}
 
-			} else if ( mtlValue.isTexture === true ) {
+			} else if ( mtlValue !== null && mtlValue !== undefined && mtlValue.isTexture === true ) {
 
-				if ( value.id !== mtlValue.id || value.version !== mtlValue.version ) {
+				// Check texture version changes (texture content updates)
+				if ( value.version !== mtlValue.version ) {
 
-					value.id = mtlValue.id;
 					value.version = mtlValue.version;
 
 					return false;
 
 				}
-
-			} else if ( value !== mtlValue ) {
-
-				materialData[ property ] = mtlValue;
-
-				return false;
 
 			}
 

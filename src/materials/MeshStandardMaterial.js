@@ -74,71 +74,14 @@ class MeshStandardMaterial extends Material {
 		 */
 		this.color = new Color( 0xffffff ); // diffuse
 
-		/**
-		 * How rough the material appears. `0.0` means a smooth mirror reflection, `1.0`
-		 * means fully diffuse. If `roughnessMap` is also provided,
-		 * both values are multiplied.
-		 *
-		 * @type {number}
-		 * @default 1
-		 */
-		this.roughness = 1.0;
+		this._roughness = 1.0;
+		this._metalness = 0.0;
+		this._map = null;
 
-		/**
-		 * How much the material is like a metal. Non-metallic materials such as wood
-		 * or stone use `0.0`, metallic use `1.0`, with nothing (usually) in between.
-		 * A value between `0.0` and `1.0` could be used for a rusty metal look.
-		 * If `metalnessMap` is also provided, both values are multiplied.
-		 *
-		 * @type {number}
-		 * @default 0
-		 */
-		this.metalness = 0.0;
-
-		/**
-		 * The color map. May optionally include an alpha channel, typically combined
-		 * with {@link Material#transparent} or {@link Material#alphaTest}. The texture map
-		 * color is modulated by the diffuse `color`.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.map = null;
-
-		/**
-		 * The light map. Requires a second set of UVs.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.lightMap = null;
-
-		/**
-		 * Intensity of the baked light.
-		 *
-		 * @type {number}
-		 * @default 1
-		 */
-		this.lightMapIntensity = 1.0;
-
-		/**
-		 * The red channel of this texture is used as the ambient occlusion map.
-		 * Requires a second set of UVs.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.aoMap = null;
-
-		/**
-		 * Intensity of the ambient occlusion effect. Range is `[0,1]`, where `0`
-		 * disables ambient occlusion. Where intensity is `1` and the AO map's
-		 * red channel is also `1`, ambient light is fully occluded on a surface.
-		 *
-		 * @type {number}
-		 * @default 1
-		 */
-		this.aoMapIntensity = 1.0;
+		this._lightMap = null;
+		this._lightMapIntensity = 1.0;
+		this._aoMap = null;
+		this._aoMapIntensity = 1.0;
 
 		/**
 		 * Emissive (light) color of the material, essentially a solid color
@@ -149,34 +92,9 @@ class MeshStandardMaterial extends Material {
 		 */
 		this.emissive = new Color( 0x000000 );
 
-		/**
-		 * Intensity of the emissive light. Modulates the emissive color.
-		 *
-		 * @type {number}
-		 * @default 1
-		 */
-		this.emissiveIntensity = 1.0;
-
-		/**
-		 * Set emissive (glow) map. The emissive map color is modulated by the
-		 * emissive color and the emissive intensity. If you have an emissive map,
-		 * be sure to set the emissive color to something other than black.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.emissiveMap = null;
-
-		/**
-		 * The texture to create a bump map. The black and white values map to the
-		 * perceived depth in relation to the lights. Bump doesn't actually affect
-		 * the geometry of the object, only the lighting. If a normal map is defined
-		 * this will be ignored.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.bumpMap = null;
+		this._emissiveIntensity = 1.0;
+		this._emissiveMap = null;
+		this._bumpMap = null;
 
 		/**
 		 * How much the bump map affects the material. Typical range is `[0,1]`.
@@ -186,18 +104,7 @@ class MeshStandardMaterial extends Material {
 		 */
 		this.bumpScale = 1;
 
-		/**
-		 * The texture to create a normal map. The RGB values affect the surface
-		 * normal for each pixel fragment and change the way the color is lit. Normal
-		 * maps do not change the actual shape of the surface, only the lighting. In
-		 * case the material has a normal map authored using the left handed
-		 * convention, the `y` component of `normalScale` should be negated to compensate
-		 * for the different handedness.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.normalMap = null;
+		this._normalMap = null;
 
 		/**
 		 * The type of normal map.
@@ -215,18 +122,7 @@ class MeshStandardMaterial extends Material {
 		 */
 		this.normalScale = new Vector2( 1, 1 );
 
-		/**
-		 * The displacement map affects the position of the mesh's vertices. Unlike
-		 * other maps which only affect the light and shade of the material the
-		 * displaced vertices can cast shadows, block other objects, and otherwise
-		 * act as real geometry. The displacement texture is an image where the value
-		 * of each pixel (white being the highest) is mapped against, and
-		 * repositions, the vertices of the mesh.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.displacementMap = null;
+		this._displacementMap = null;
 
 		/**
 		 * How much the displacement map affects the mesh (where black is no
@@ -248,47 +144,10 @@ class MeshStandardMaterial extends Material {
 		 */
 		this.displacementBias = 0;
 
-		/**
-		 * The green channel of this texture is used to alter the roughness of the
-		 * material.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.roughnessMap = null;
-
-		/**
-		 * The blue channel of this texture is used to alter the metalness of the
-		 * material.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.metalnessMap = null;
-
-		/**
-		 * The alpha map is a grayscale texture that controls the opacity across the
-		 * surface (black: fully transparent; white: fully opaque).
-		 *
-		 * Only the color of the texture is used, ignoring the alpha channel if one
-		 * exists. For RGB and RGBA textures, the renderer will use the green channel
-		 * when sampling this texture due to the extra bit of precision provided for
-		 * green in DXT-compressed and uncompressed RGB 565 formats. Luminance-only and
-		 * luminance/alpha textures will also still work as expected.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.alphaMap = null;
-
-		/**
-		 * The environment map. To ensure a physically correct rendering, environment maps
-		 * are internally pre-processed with {@link PMREMGenerator}.
-		 *
-		 * @type {?Texture}
-		 * @default null
-		 */
-		this.envMap = null;
+		this._roughnessMap = null;
+		this._metalnessMap = null;
+		this._alphaMap = null;
+		this._envMap = null;
 
 		/**
 		 * The rotation of the environment map in radians.
@@ -298,13 +157,7 @@ class MeshStandardMaterial extends Material {
 		 */
 		this.envMapRotation = new Euler();
 
-		/**
-		 * Scales the effect of the environment map by multiplying its color.
-		 *
-		 * @type {number}
-		 * @default 1
-		 */
-		this.envMapIntensity = 1.0;
+		this._envMapIntensity = 1.0;
 
 		/**
 		 * Renders the geometry as a wireframe.
@@ -361,6 +214,432 @@ class MeshStandardMaterial extends Material {
 		this.fog = true;
 
 		this.setValues( parameters );
+
+	}
+
+	/**
+	 * How rough the material appears. `0.0` means a smooth mirror reflection, `1.0`
+	 * means fully diffuse. If `roughnessMap` is also provided,
+	 * both values are multiplied.
+	 *
+	 * @type {number}
+	 * @default 1
+	 */
+	get roughness() {
+
+		return this._roughness;
+
+	}
+
+	set roughness( value ) {
+
+		if ( this._roughness !== value ) {
+
+			this._roughness = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * How much the material is like a metal. Non-metallic materials such as wood
+	 * or stone use `0.0`, metallic use `1.0`, with nothing (usually) in between.
+	 * A value between `0.0` and `1.0` could be used for a rusty metal look.
+	 * If `metalnessMap` is also provided, both values are multiplied.
+	 *
+	 * @type {number}
+	 * @default 0
+	 */
+	get metalness() {
+
+		return this._metalness;
+
+	}
+
+	set metalness( value ) {
+
+		if ( this._metalness !== value ) {
+
+			this._metalness = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * The color map. May optionally include an alpha channel, typically combined
+	 * with {@link Material#transparent} or {@link Material#alphaTest}. The texture map
+	 * color is modulated by the diffuse `color`.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get map() {
+
+		return this._map;
+
+	}
+
+	set map( value ) {
+
+		if ( this._map !== value ) {
+
+			this._map = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * The light map. Requires a second set of UVs.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get lightMap() {
+
+		return this._lightMap;
+
+	}
+
+	set lightMap( value ) {
+
+		if ( this._lightMap !== value ) {
+
+			this._lightMap = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * Intensity of the baked light.
+	 *
+	 * @type {number}
+	 * @default 1
+	 */
+	get lightMapIntensity() {
+
+		return this._lightMapIntensity;
+
+	}
+
+	set lightMapIntensity( value ) {
+
+		if ( this._lightMapIntensity !== value ) {
+
+			this._lightMapIntensity = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * The red channel of this texture is used as the ambient occlusion map.
+	 * Requires a second set of UVs.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get aoMap() {
+
+		return this._aoMap;
+
+	}
+
+	set aoMap( value ) {
+
+		if ( this._aoMap !== value ) {
+
+			this._aoMap = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * Intensity of the ambient occlusion effect. Range is `[0,1]`, where `0`
+	 * disables ambient occlusion. Where intensity is `1` and the AO map's
+	 * red channel is also `1`, ambient light is fully occluded on a surface.
+	 *
+	 * @type {number}
+	 * @default 1
+	 */
+	get aoMapIntensity() {
+
+		return this._aoMapIntensity;
+
+	}
+
+	set aoMapIntensity( value ) {
+
+		if ( this._aoMapIntensity !== value ) {
+
+			this._aoMapIntensity = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * Intensity of the emissive light. Modulates the emissive color.
+	 *
+	 * @type {number}
+	 * @default 1
+	 */
+	get emissiveIntensity() {
+
+		return this._emissiveIntensity;
+
+	}
+
+	set emissiveIntensity( value ) {
+
+		if ( this._emissiveIntensity !== value ) {
+
+			this._emissiveIntensity = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * Set emissive (glow) map. The emissive map color is modulated by the
+	 * emissive color and the emissive intensity. If you have an emissive map,
+	 * be sure to set the emissive color to something other than black.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get emissiveMap() {
+
+		return this._emissiveMap;
+
+	}
+
+	set emissiveMap( value ) {
+
+		if ( this._emissiveMap !== value ) {
+
+			this._emissiveMap = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * The texture to create a bump map. The black and white values map to the
+	 * perceived depth in relation to the lights. Bump doesn't actually affect
+	 * the geometry of the object, only the lighting. If a normal map is defined
+	 * this will be ignored.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get bumpMap() {
+
+		return this._bumpMap;
+
+	}
+
+	set bumpMap( value ) {
+
+		if ( this._bumpMap !== value ) {
+
+			this._bumpMap = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * The texture to create a normal map. The RGB values affect the surface
+	 * normal for each pixel fragment and change the way the color is lit. Normal
+	 * maps do not change the actual shape of the surface, only the lighting. In
+	 * case the material has a normal map authored using the left handed
+	 * convention, the `y` component of `normalScale` should be negated to compensate
+	 * for the different handedness.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get normalMap() {
+
+		return this._normalMap;
+
+	}
+
+	set normalMap( value ) {
+
+		if ( this._normalMap !== value ) {
+
+			this._normalMap = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * The displacement map affects the position of the mesh's vertices. Unlike
+	 * other maps which only affect the light and shade of the material the
+	 * displaced vertices can cast shadows, block other objects, and otherwise
+	 * act as real geometry. The displacement texture is an image where the value
+	 * of each pixel (white being the highest) is mapped against, and
+	 * repositions, the vertices of the mesh.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get displacementMap() {
+
+		return this._displacementMap;
+
+	}
+
+	set displacementMap( value ) {
+
+		if ( this._displacementMap !== value ) {
+
+			this._displacementMap = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * The green channel of this texture is used to alter the roughness of the
+	 * material.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get roughnessMap() {
+
+		return this._roughnessMap;
+
+	}
+
+	set roughnessMap( value ) {
+
+		if ( this._roughnessMap !== value ) {
+
+			this._roughnessMap = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * The blue channel of this texture is used to alter the metalness of the
+	 * material.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get metalnessMap() {
+
+		return this._metalnessMap;
+
+	}
+
+	set metalnessMap( value ) {
+
+		if ( this._metalnessMap !== value ) {
+
+			this._metalnessMap = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * The alpha map is a grayscale texture that controls the opacity across the
+	 * surface (black: fully transparent; white: fully opaque).
+	 *
+	 * Only the color of the texture is used, ignoring the alpha channel if one
+	 * exists. For RGB and RGBA textures, the renderer will use the green channel
+	 * when sampling this texture due to the extra bit of precision provided for
+	 * green in DXT-compressed and uncompressed RGB 565 formats. Luminance-only and
+	 * luminance/alpha textures will also still work as expected.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get alphaMap() {
+
+		return this._alphaMap;
+
+	}
+
+	set alphaMap( value ) {
+
+		if ( this._alphaMap !== value ) {
+
+			this._alphaMap = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * The environment map. To ensure a physically correct rendering, environment maps
+	 * are internally pre-processed with {@link PMREMGenerator}.
+	 *
+	 * @type {?Texture}
+	 * @default null
+	 */
+	get envMap() {
+
+		return this._envMap;
+
+	}
+
+	set envMap( value ) {
+
+		if ( this._envMap !== value ) {
+
+			this._envMap = value;
+			this._propertiesVersion ++;
+
+		}
+
+	}
+
+	/**
+	 * Scales the effect of the environment map by multiplying its color.
+	 *
+	 * @type {number}
+	 * @default 1
+	 */
+	get envMapIntensity() {
+
+		return this._envMapIntensity;
+
+	}
+
+	set envMapIntensity( value ) {
+
+		if ( this._envMapIntensity !== value ) {
+
+			this._envMapIntensity = value;
+			this._propertiesVersion ++;
+
+		}
 
 	}
 
